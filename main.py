@@ -2,78 +2,88 @@ from fastapi import FastAPI, HTTPException
 import redis
 from qdrant_client import QdrantClient
 from qdrant_client.http.models import PointStruct
+import numpy as np
+import os
+import logging
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 app = FastAPI()
 
-# Константы
+REDIS_HOST = "redis-master"
+REDIS_PORT = 6379
+QDRANT_HOST = "qdrant"
+QDRANT_PORT = 6333
+
 COLLECTION_NAME = "test_vectors"
 
-# Клиенты будем инициализировать в отдельной функции
 r = None
 qdrant = None
 
 
-def init_clients():
-    """Инициализирует соединения с Redis и Qdrant"""
-    global r, qdrant
+def get_redis():
+    global r
     if r is None:
-        r = redis.Redis(host="localhost", port=6379, decode_responses=True)
-    if qdrant is None:
-        qdrant = QdrantClient(host="localhost", port=6333)
-        # создаём коллекцию, если её нет
         try:
-            qdrant.get_collection(COLLECTION_NAME)
-        except Exception:
-            qdrant.recreate_collection(
-                collection_name=COLLECTION_NAME,
-                vectors_config={"size": 3, "distance": "Cosine"},
-            )
+            r = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, decode_responses=True)
+            r.ping()
+            logger.info("Redis connected successfully")
+        except Exception as e:
+            logger.warning(f"Redis unavailable: {e}")
+            r = None
+    return r
 
 
-@app.on_event("startup")
-def on_startup():
-    """Автоматически инициализируем клиенты при запуске FastAPI"""
-    init_clients()
+def get_qdrant():
+    global qdrant
+    if qdrant is None:
+        try:
+            qdrant = QdrantClient(host=QDRANT_HOST, port=QDRANT_PORT)
+            qdrant.get_collections()
+            logger.info("Qdrant connected successfully")
+        except Exception as e:
+            logger.warning(f"Qdrant unavailable: {e}")
+            qdrant = None
+    return qdrant
 
 
 @app.get("/health")
 def health():
-    """Проверяем доступность Redis и Qdrant"""
-    init_clients()
-    health_status = {"redis": False, "qdrant": False}
-
-    try:
-        r.set("ping", "pong")
-        if r.get("ping") == "pong":
-            health_status["redis"] = True
-    except Exception:
-        pass
-
-    try:
-        qdrant.get_collections()
-        health_status["qdrant"] = True
-    except Exception:
-        pass
-
-    if all(health_status.values()):
-        return {"status": "ok", **health_status}
-    else:
-        raise HTTPException(status_code=500, detail=health_status)
+    redis_ok = get_redis() is not None
+    qdrant_ok = get_qdrant() is not None
+    status = {"redis": redis_ok, "qdrant": qdrant_ok}
+    if all(status.values()):
+        return {"status": "ok", **status}
+    raise HTTPException(status_code=500, detail=status)
 
 
 @app.get("/cache")
 def cache():
-    init_clients()
-    r.set("test", "hello")
-    return {"cache": r.get("test")}
+    client = get_redis()
+    if not client:
+        raise HTTPException(status_code=503, detail="Redis not available")
+    client.set("test", "hello")
+    return {"cache": client.get("test")}
 
 
 @app.post("/add-vector")
 def add_vector(id: int, x: float, y: float, z: float):
-    init_clients()
+    client = get_qdrant()
+    if not client:
+        raise HTTPException(status_code=503, detail="Qdrant not available")
+
+    try:
+        client.recreate_collection(
+            collection_name=COLLECTION_NAME,
+            vectors_config={"size": 3, "distance": "Cosine"},
+        )
+    except Exception:
+        pass
+
     try:
         point = PointStruct(id=id, vector=[x, y, z], payload={"source": "api"})
-        qdrant.upsert(collection_name=COLLECTION_NAME, points=[point])
+        client.upsert(collection_name=COLLECTION_NAME, points=[point])
         return {"status": "ok", "id": id}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -81,20 +91,16 @@ def add_vector(id: int, x: float, y: float, z: float):
 
 @app.get("/search-vector")
 def search_vector(x: float, y: float, z: float, limit: int = 3):
-    init_clients()
+    client = get_qdrant()
+    if not client:
+        raise HTTPException(status_code=503, detail="Qdrant not available")
+
     try:
-        results = qdrant.search(
+        results = client.search(
             collection_name=COLLECTION_NAME,
             query_vector=[x, y, z],
             limit=limit,
         )
-        # поддерживаем как реальные объекты, так и словари
-        serialized = []
-        for item in results:
-            if hasattr(item, "dict"):
-                serialized.append(item.dict())
-            else:
-                serialized.append(item)
-        return {"results": serialized}
+        return {"results": [r.dict() for r in results]}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

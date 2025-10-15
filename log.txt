@@ -1,2 +1,175 @@
-....                                                                     [100%]
-4 passed in 0.54s
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+ERROR:    Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_exceptions.py", line 10, in map_exceptions
+    yield
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_backends/sync.py", line 100, in connect_tcp
+    sock = socket.create_connection(
+  File "/usr/local/lib/python3.10/socket.py", line 857, in create_connection
+    raise err
+  File "/usr/local/lib/python3.10/socket.py", line 845, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/httpx/_transports/default.py", line 60, in map_httpcore_exceptions
+    yield
+  File "/usr/local/lib/python3.10/site-packages/httpx/_transports/default.py", line 218, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 262, in handle_request
+    raise exc
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 245, in handle_request
+    response = connection.handle_request(request)
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 92, in handle_request
+    raise exc
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 69, in handle_request
+    stream = self._connect(request)
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 117, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_backends/sync.py", line 99, in connect_tcp
+    with map_exceptions(exc_map):
+  File "/usr/local/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/http/api_client.py", line 101, in send_inner
+    response = self._client.send(request)
+  File "/usr/local/lib/python3.10/site-packages/httpx/_client.py", line 901, in send
+    response = self._send_handling_auth(
+  File "/usr/local/lib/python3.10/site-packages/httpx/_client.py", line 929, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "/usr/local/lib/python3.10/site-packages/httpx/_client.py", line 966, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/usr/local/lib/python3.10/site-packages/httpx/_client.py", line 1002, in _send_single_request
+    response = transport.handle_request(request)
+  File "/usr/local/lib/python3.10/site-packages/httpx/_transports/default.py", line 217, in handle_request
+    with map_httpcore_exceptions():
+  File "/usr/local/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/usr/local/lib/python3.10/site-packages/httpx/_transports/default.py", line 77, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/app/main.py", line 25, in init_clients
+    qdrant.get_collection(COLLECTION_NAME)
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/qdrant_client.py", line 1261, in get_collection
+    return self._client.get_collection(collection_name=collection_name, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/qdrant_remote.py", line 1621, in get_collection
+    result: Optional[types.CollectionInfo] = self.http.collections_api.get_collection(
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/http/api/collections_api.py", line 1144, in get_collection
+    return self._build_for_get_collection(
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/http/api/collections_api.py", line 307, in _build_for_get_collection
+    return self.api_client.request(
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/http/api_client.py", line 74, in request
+    return self.send(request, type_)
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/http/api_client.py", line 91, in send
+    response = self.middleware(request, self.send_inner)
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/http/api_client.py", line 200, in __call__
+    return call_next(request)
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/http/api_client.py", line 103, in send_inner
+    raise ResponseHandlingException(e)
+qdrant_client.http.exceptions.ResponseHandlingException: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_exceptions.py", line 10, in map_exceptions
+    yield
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_backends/sync.py", line 100, in connect_tcp
+    sock = socket.create_connection(
+  File "/usr/local/lib/python3.10/socket.py", line 857, in create_connection
+    raise err
+  File "/usr/local/lib/python3.10/socket.py", line 845, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/httpx/_transports/default.py", line 60, in map_httpcore_exceptions
+    yield
+  File "/usr/local/lib/python3.10/site-packages/httpx/_transports/default.py", line 218, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 262, in handle_request
+    raise exc
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 245, in handle_request
+    response = connection.handle_request(request)
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 92, in handle_request
+    raise exc
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 69, in handle_request
+    stream = self._connect(request)
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 117, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_backends/sync.py", line 99, in connect_tcp
+    with map_exceptions(exc_map):
+  File "/usr/local/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/usr/local/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/http/api_client.py", line 101, in send_inner
+    response = self._client.send(request)
+  File "/usr/local/lib/python3.10/site-packages/httpx/_client.py", line 901, in send
+    response = self._send_handling_auth(
+  File "/usr/local/lib/python3.10/site-packages/httpx/_client.py", line 929, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "/usr/local/lib/python3.10/site-packages/httpx/_client.py", line 966, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/usr/local/lib/python3.10/site-packages/httpx/_client.py", line 1002, in _send_single_request
+    response = transport.handle_request(request)
+  File "/usr/local/lib/python3.10/site-packages/httpx/_transports/default.py", line 217, in handle_request
+    with map_httpcore_exceptions():
+  File "/usr/local/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/usr/local/lib/python3.10/site-packages/httpx/_transports/default.py", line 77, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/starlette/routing.py", line 677, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/usr/local/lib/python3.10/site-packages/starlette/routing.py", line 566, in __aenter__
+    await self._router.startup()
+  File "/usr/local/lib/python3.10/site-packages/starlette/routing.py", line 656, in startup
+    handler()
+  File "/app/main.py", line 36, in on_startup
+    init_clients()
+  File "/app/main.py", line 27, in init_clients
+    qdrant.recreate_collection(
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/qdrant_client.py", line 1456, in recreate_collection
+    return self._client.recreate_collection(
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/qdrant_remote.py", line 1813, in recreate_collection
+    self.delete_collection(collection_name, timeout=timeout)
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/qdrant_remote.py", line 1706, in delete_collection
+    result: Optional[bool] = self.http.collections_api.delete_collection(
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/http/api/collections_api.py", line 1083, in delete_collection
+    return self._build_for_delete_collection(
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/http/api/collections_api.py", line 197, in _build_for_delete_collection
+    return self.api_client.request(
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/http/api_client.py", line 74, in request
+    return self.send(request, type_)
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/http/api_client.py", line 91, in send
+    response = self.middleware(request, self.send_inner)
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/http/api_client.py", line 200, in __call__
+    return call_next(request)
+  File "/usr/local/lib/python3.10/site-packages/qdrant_client/http/api_client.py", line 103, in send_inner
+    raise ResponseHandlingException(e)
+qdrant_client.http.exceptions.ResponseHandlingException: [Errno 111] Connection refused
+
+ERROR:    Application startup failed. Exiting.

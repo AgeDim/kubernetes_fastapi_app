@@ -1,0 +1,69 @@
+replicaCount: 1
+
+image:
+  repository: harbor.k8s.labs.itmo.loc/public/fastapi-qdrant-redis
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+ingress:
+  enabled: true
+  className: ""
+  annotations:
+    kubernetes.io/ingress.class: nginx
+  hosts:
+    - host: myapp.k8s.labs.itmo.loc
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls:
+    - secretName: nginx-tls
+      hosts:
+        - myapp.k8s.labs.itmo.loc
+
+env:
+  REDIS_HOST: redis-master
+  REDIS_PORT: "6379"
+  QDRANT_HOST: qdrant.default.svc.cluster.local
+  QDRANT_PORT: "6333"
+
+resources: {}
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+
+httpRoute:
+  enabled: false
+  annotations: {}
+  parentRefs:
+    - name: gateway
+      sectionName: http
+  hostnames:
+    - myapp.k8s.labs.itmo.loc
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
