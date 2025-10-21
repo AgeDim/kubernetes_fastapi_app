@@ -18,18 +18,12 @@ serviceAccount:
 
 ingress:
   enabled: true
-  className: ""
-  annotations:
-    kubernetes.io/ingress.class: nginx
-  hosts:
-    - host: myapp.k8s.labs.itmo.loc
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
-  tls:
-    - secretName: nginx-tls
-      hosts:
-        - myapp.k8s.labs.itmo.loc
+  className: "public"
+  annotations: {}
+    # kubernetes.io/ingress.class: nginx
+    # kubernetes.io/tls-acme: "true"
+  host: myapp.k8s.labs.itmo.loc
+  tlsSecret: nginx-tls
 
 env:
   REDIS_HOST: redis-master
